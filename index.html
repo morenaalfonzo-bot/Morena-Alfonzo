@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+
+<title>Malla Interactiva – Contador Público</title>
+
+<!-- FUENTE MANUSCRITA JUVENIL -->
+<link href="https://fonts.googleapis.com/css2?family=Shadows+Into+Light&display=swap" rel="stylesheet">
+
+<style>
+body{
+  font-family:"Segoe UI",sans-serif;
+  background:#fff0f6;
+  margin:0;
+  padding:20px;
+}
+
+/* ===== TITULO LETTERING ===== */
+.titulo-lettering{
+  font-family:'Shadows Into Light', cursive;
+  font-size:3.6rem;
+  text-align:center;
+  color:#d81b60;
+  margin-bottom:5px;
+  letter-spacing:3px;
+  text-shadow:2px 3px 0 #f8bbd0;
+}
+
+.subtitulo{
+  text-align:center;
+  font-size:1rem;
+  color:#ad1457;
+  margin-bottom:25px;
+  font-style:italic;
+}
+
+/* ===== BOTONES ===== */
+button{
+  display:block;
+  margin:15px auto;
+  padding:8px 20px;
+  border:none;
+  border-radius:20px;
+  background:#ec407a;
+  color:white;
+  cursor:pointer;
+  font-size:0.95rem;
+}
+
+/* ===== RESUMEN ===== */
+.resumen{
+  max-width:900px;
+  margin:0 auto 20px;
+  background:#fde4ec;
+  padding:15px;
+  border-radius:18px;
+  text-align:center;
+}
+
+.barra{
+  background:#f8bbd0;
+  border-radius:20px;
+  overflow:hidden;
+  margin:8px 0;
+}
+
+.progreso{
+  background:#ec407a;
+  height:16px;
+  width:0%;
+}
+
+/* ===== MALLA ===== */
+.malla{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:15px;
+}
+
+.columna{
+  background:#fde4ec;
+  border-radius:18px;
+  padding:10px;
+}
+
+.columna h2{
+  text-align:center;
+  color:#880e4f;
+  font-size:1rem;
+  margin-bottom:10px;
+}
+
+/* ===== MATERIAS ===== */
+.materia{
+  background:#f8bbd0;
+  border:2px dashed #f06292;
+  border-radius:14px;
+  padding:8px;
+  margin-bottom:7px;
+  cursor:pointer;
+  transition:0.2s;
+}
+
+.materia:hover:not(.bloqueada){
+  transform:scale(1.05);
+  background:#f48fb1;
+}
+
+.aprobada{
+  background:#ec407a;
+  color:white;
+  text-decoration:line-through;
+  border-style:solid;
+}
+
+.bloqueada{
+  background:#fce4ec;
+  color:#999;
+  cursor:not-allowed;
+}
+</style>
+</head>
+
+<body>
+
+<h1 class="titulo-lettering">Contador Público</h1>
+<div class="subtitulo">Malla curricular interactiva</div>
+
+<div class="resumen">
+  <strong>Avance total</strong>
+  <div class="barra"><div class="progreso" id="total"></div></div>
+  <div id="textoTotal"></div>
+  <div id="tituloIntermedio" style="margin-top:10px;font-weight:bold;"></div>
+  <button onclick="resetear()">Resetear malla</button>
+</div>
+
+<div class="malla" id="malla"></div>
+
+<script>
+const materias = [
+  {id:1,n:"Administración I",b:"1° Año · 1° Cuat.",r:[]},
+  {id:2,n:"Comercialización",b:"1° Año · 1° Cuat.",r:[]},
+  {id:3,n:"Contabilidad I",b:"1° Año · 1° Cuat.",r:[]},
+  {id:4,n:"Historia Social y Económica",b:"1° Año · 1° Cuat.",r:[]},
+  {id:5,n:"Inglés I",b:"1° Año · 1° Cuat.",r:[]},
+
+  {id:6,n:"Comercio Internacional",b:"1° Año · 2° Cuat.",r:[]},
+  {id:7,n:"Principios de Economía",b:"1° Año · 2° Cuat.",r:[]},
+  {id:8,n:"Matemática I",b:"1° Año · 2° Cuat.",r:[]},
+  {id:9,n:"Administración II",b:"1° Año · 2° Cuat.",r:[1]},
+  {id:10,n:"Informática",b:"1° Año · 2° Cuat.",r:[]},
+  {id:11,n:"Inglés II",b:"1° Año · 2° Cuat.",r:[5]},
+
+  {id:12,n:"Matemática II",b:"2° Año · 1° Cuat.",r:[8]},
+  {id:13,n:"Microeconomía",b:"2° Año · 1° Cuat.",r:[7]},
+  {id:14,n:"Contabilidad II",b:"2° Año · 1° Cuat.",r:[3]},
+  {id:15,n:"Teoría de las Organizaciones",b:"2° Año · 1° Cuat.",r:[1]},
+  {id:16,n:"Derecho Constitucional y Administrativo",b:"2° Año · 1° Cuat.",r:[]},
+
+  {id:17,n:"Psicología Aplicada",b:"2° Año · 2° Cuat.",r:[]},
+  {id:18,n:"Sistemas de Información",b:"2° Año · 2° Cuat.",r:[15]},
+  {id:19,n:"Macroeconomía",b:"2° Año · 2° Cuat.",r:[7]},
+  {id:20,n:"Informática Aplicada",b:"2° Año · 2° Cuat.",r:[10]},
+  {id:21,n:"Problemática del Mundo Actual",b:"2° Año · 2° Cuat.",r:[4]},
+
+  {id:22,n:"Matemática Financiera",b:"3° Año · 1° Cuat.",r:[12]},
+  {id:23,n:"Derecho Civil y Comercial",b:"3° Año · 1° Cuat.",r:[16]},
+  {id:24,n:"Estadística",b:"3° Año · 1° Cuat.",r:[12]},
+  {id:25,n:"Costos I",b:"3° Año · 1° Cuat.",r:[13,14]},
+  {id:26,n:"Estructura y Política Económica Argentina",b:"3° Año · 1° Cuat.",r:[]},
+
+  {id:27,n:"Administración Financiera",b:"3° Año · 2° Cuat.",r:[22,25]},
+  {id:28,n:"Sociedades",b:"3° Año · 2° Cuat.",r:[23]},
+  {id:29,n:"Análisis de Estados Contables",b:"3° Año · 2° Cuat.",r:[14]},
+  {id:30,n:"Seminario de Integración",b:"3° Año · 2° Cuat.",r:[18,25]},
+  {id:31,n:"Costos II",b:"3° Año · 2° Cuat.",r:[25]},
+
+  {id:32,n:"Derecho Laboral y Previsional",b:"4° Año · 1° Cuat.",r:[23]},
+  {id:33,n:"Evaluación de Proyectos",b:"4° Año · 1° Cuat.",r:[2,27]},
+  {id:34,n:"Auditoría",b:"4° Año · 1° Cuat.",r:[29]},
+  {id:35,n:"Finanzas Públicas y Derecho Tributario",b:"4° Año · 1° Cuat.",r:[23]},
+  {id:36,n:"Metodología de la Investigación",b:"4° Año · 1° Cuat.",r:[24]},
+
+  {id:37,n:"Concursos y Quiebras",b:"4° Año · 2° Cuat.",r:[28,32]},
+  {id:38,n:"Impuesto a las Rentas y Patrimonio",b:"4° Año · 2° Cuat.",r:[35]},
+  {id:39,n:"Impuesto sobre los Consumos",b:"4° Año · 2° Cuat.",r:[35]},
+  {id:40,n:"Técnicas Cuantitativas",b:"4° Año · 2° Cuat.",r:[24]},
+  {id:41,n:"Taller de Trabajo Final",b:"4° Año · 2° Cuat.",r:[36]},
+
+  {id:42,n:"Práctica Profesional Impositiva",b:"5° Año",r:[38,39]},
+  {id:43,n:"Práctica Profesional Adm-Contable",b:"5° Año",r:[27,29,30]},
+  {id:44,n:"Práctica Profesional Jurídica-Contable",b:"5° Año",r:[37]},
+  {id:45,n:"Práctica Profesional Supervisada",b:"5° Año",r:[...Array(36).keys()].map(i=>i+1)},
+  {id:46,n:"Trabajo Final",b:"5° Año",r:[...Array(44).keys()].map(i=>i+1)},
+  {id:47,n:"Experiencias Formativas Electivas",b:"5° Año",r:[]}
+];
+
+let aprobadas = JSON.parse(localStorage.getItem("aprobadas")) || [];
+const malla = document.getElementById("malla");
+
+function render(){
+  malla.innerHTML="";
+  [...new Set(materias.map(m=>m.b))].forEach(b=>{
+    const col=document.createElement("div");
+    col.className="columna";
+    col.innerHTML=`<h2>${b}</h2>`;
+
+    materias.filter(m=>m.b===b).forEach(m=>{
+      const div=document.createElement("div");
+      div.className="materia";
+      const faltan=m.r.filter(r=>!aprobadas.includes(r));
+
+      if(aprobadas.includes(m.id)){
+        div.classList.add("aprobada");
+      }else if(faltan.length){
+        div.classList.add("bloqueada");
+        div.title="Falta aprobar: "+faltan.map(f=>materias.find(x=>x.id===f).n).join(", ");
+      }
+
+      div.textContent=m.n;
+
+      if(!faltan.length && !aprobadas.includes(m.id)){
+        div.onclick=()=>{
+          aprobadas.push(m.id);
+          localStorage.setItem("aprobadas",JSON.stringify(aprobadas));
+          render();
+        };
+      }
+
+      col.appendChild(div);
+    });
+    malla.appendChild(col);
+  });
+
+  const total=Math.round(aprobadas.length/materias.length*100);
+  document.getElementById("total").style.width=total+"%";
+  document.getElementById("textoTotal").textContent=
+    `${aprobadas.length} de ${materias.length} materias (${total}%)`;
+
+  document.getElementById("tituloIntermedio").textContent =
+    materias.filter(m=>m.id<=31).every(m=>aprobadas.includes(m.id))
+    ? "🎓 Título intermedio COMPLETADO"
+    : "";
+}
+
+function resetear(){
+  if(confirm("¿Borrar todo el progreso?")){
+    localStorage.clear();
+    aprobadas=[];
+    render();
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
